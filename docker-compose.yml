@@ -1,0 +1,36 @@
+# docker compose up --build        → http://localhost:8787
+# docker compose exec api node apps/api/dist/scripts/seed.js   (demo data + keys)
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: sahayak
+      POSTGRES_PASSWORD: sahayak
+      POSTGRES_DB: sahayak
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sahayak"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: .
+    ports:
+      - "8787:8787"
+    environment:
+      DATABASE_URL: postgres://sahayak:sahayak@db:5432/sahayak
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8787}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-local}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
