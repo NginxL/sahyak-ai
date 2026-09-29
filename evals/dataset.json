@@ -1,0 +1,21 @@
+[
+  { "id": "price-rct-molar", "question": "How much does a root canal cost for a molar?", "expectSource": "Services and Prices", "mustInclude": ["6,500"] },
+  { "id": "price-consult", "question": "What is the consultation fee?", "expectSource": "Services and Prices", "mustInclude": ["500"] },
+  { "id": "price-braces", "question": "What do metal braces cost?", "expectSource": "Services and Prices", "mustInclude": ["35,000"] },
+  { "id": "price-implant", "question": "What is the price of a dental implant?", "expectSource": "Services and Prices", "mustInclude": ["30,000"] },
+  { "id": "whitening", "question": "Do you do teeth whitening and how long does it take?", "expectSource": "Services and Prices", "mustInclude": ["8,000"] },
+  { "id": "emi", "question": "Is EMI available for braces?", "expectSource": "Services and Prices", "mustInclude": ["EMI"] },
+  { "id": "hours-sunday", "question": "Are you open on Sunday?", "expectSource": "Timings", "mustInclude": ["Sunday"] },
+  { "id": "emergency", "question": "I have severe tooth pain at night, is there an emergency number?", "expectSource": "Timings", "mustInclude": ["98100 12345"] },
+  { "id": "address", "question": "Where is the clinic located? Is there parking?", "expectSource": "Timings", "mustInclude": ["Sector 56"] },
+  { "id": "metro", "question": "Which metro station is nearest?", "expectSource": "Timings", "mustInclude": ["Rapid Metro"] },
+  { "id": "insurance", "question": "Do you accept Star Health insurance?", "expectSource": "Frequently Asked Questions", "mustInclude": ["Star Health"] },
+  { "id": "cancellation", "question": "What is your cancellation policy?", "expectSource": "Frequently Asked Questions", "mustInclude": ["4 hours"] },
+  { "id": "kids", "question": "Can I bring my 3 year old child?", "expectSource": "Frequently Asked Questions", "mustInclude": ["2 years"] },
+  { "id": "doctor-implant", "question": "Which doctor does implants?", "expectSource": "About", "mustInclude": ["Rohit"] },
+  { "id": "hi-timing", "question": "क्लिनिक का समय क्या है?", "expectSource": "अक्सर पूछे", "mustInclude": ["10"], "lang": "hi" },
+  { "id": "hi-rct", "question": "रूट कैनाल की कीमत कितनी है?", "expectSource": "अक्सर पूछे", "mustInclude": ["4,500"], "lang": "hi" },
+  { "id": "lead", "question": "Please call me back about braces, my name is Priya Sharma and my number is 9876543210", "expectTool": "capture_lead" },
+  { "id": "handoff", "question": "Can I talk to a real person on WhatsApp?", "expectTool": "whatsapp_handoff" },
+  { "id": "unknown", "question": "Do you sell pizza?", "expectUnknown": true }
+]
