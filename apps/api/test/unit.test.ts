@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { formatDocuments } from "../src/agent/prompt.js";
+import { loadConfig } from "../src/config.js";
+import { createDb } from "../src/db/index.js";
+import { ensureDemo } from "../src/scripts/demo-data.js";
 import { toAnthropicMessages } from "../src/llm/anthropic.js";
 import { extractName, extractiveAnswer, parseDocuments } from "../src/llm/mock.js";
 import { toOpenAIMessages } from "../src/llm/openai.js";
@@ -139,5 +142,26 @@ describe("provider message mapping", () => {
     expect(out[0]).toEqual({ role: "system", content: "sys" });
     expect(out[2]).toMatchObject({ role: "assistant", tool_calls: [{ id: "t1", function: { name: "a", arguments: '{"x":1}' } }, { id: "t2" }] });
     expect(out[3]).toEqual({ role: "tool", tool_call_id: "t1", content: "r1" });
+  });
+});
+
+describe("config & demo seeding", () => {
+  it("uses Render's external URL when PUBLIC_URL is not set", () => {
+    expect(loadConfig({ RENDER_EXTERNAL_URL: "https://sahayak.onrender.com/" }).publicUrl).toBe("https://sahayak.onrender.com");
+    expect(loadConfig({ PUBLIC_URL: "https://a.example", RENDER_EXTERNAL_URL: "https://b.example" }).publicUrl).toBe("https://a.example");
+  });
+
+  it("rejects a malformed DEMO_SECRET_KEY", () => {
+    expect(() => loadConfig({ DEMO_SECRET_KEY: "hunter2" })).toThrow(/DEMO_SECRET_KEY/);
+  });
+
+  it("seeds the demo once, with a fixed dashboard key that survives restarts", async () => {
+    const db = await createDb({ PGLITE_DIR: "memory://", EMBEDDING_DIM: 768 });
+    const embedder = new LocalHashEmbedder(768);
+    const first = await ensureDemo(db, embedder, { secretKey: "sk_demo_1234567890abcdef" });
+    expect(first?.secretKey).toBe("sk_demo_1234567890abcdef");
+    expect(first?.results.length).toBe(5);
+    expect(await ensureDemo(db, embedder)).toBeNull();
+    await db.close();
   });
 });

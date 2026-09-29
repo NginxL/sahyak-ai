@@ -5,7 +5,7 @@
 **An open-source AI assistant any business can add to its website with one line of code.**
 It answers visitors in **Hindi and English** from the business's own content, cites its sources, **captures leads**, and hands off to **WhatsApp**.
 
-[![CI](https://github.com/alokjaiss/sahayak-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/alokjaiss/sahayak-ai/actions/workflows/ci.yml)
+[![CI](https://github.com/alokjaiss/sahyak-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/alokjaiss/sahyak-ai/actions/workflows/ci.yml)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
@@ -14,6 +14,12 @@ It answers visitors in **Hindi and English** from the business's own content, ci
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 <img src="docs/screenshots/widget-demo.png" alt="Sahayak chat widget on a demo dental clinic website: answering prices, capturing a lead and handing off to WhatsApp" width="880" />
+
+</div>
+
+<div align="center">
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/alokjaiss/sahyak-ai)
 
 </div>
 
@@ -42,7 +48,7 @@ Sahayak is built for that gap. It answers **only from the business's own content
 | 📊 **Owner dashboard** | Stats, knowledge base, a playground that shows retrieval and tool traces, leads with CSV export, and conversation transcripts. |
 | 🪶 **Tiny widget** | **3.8 kB gzipped**, zero dependencies, Shadow DOM so the host site's CSS can't break it (or vice versa). |
 | 🔒 **Secure by default** | Hashed secret keys, publishable keys with origin allow-lists, rate limiting, SSRF protection, prompt-injection fencing, XSS-safe rendering. |
-| ✅ **Tested and evaluated** | 48 tests run on both embedded PGlite and real Postgres, plus a RAG eval suite that gates CI. |
+| ✅ **Tested and evaluated** | 52 tests run on both embedded PGlite and real Postgres, plus a RAG eval suite that gates CI. |
 
 ## 📸 Screenshots
 
@@ -55,7 +61,7 @@ Sahayak is built for that gap. It answers **only from the business's own content
 ## 🚀 Quick start (no API keys, no database needed)
 
 ```bash
-git clone https://github.com/alokjaiss/sahayak-ai.git && cd sahayak-ai
+git clone https://github.com/alokjaiss/sahyak-ai.git && cd sahyak-ai
 npm install
 npm run build && npm run seed   # builds everything, seeds a demo clinic and prints your keys
 npm start                       # → http://localhost:8787
@@ -70,6 +76,10 @@ With no configuration it runs **fully offline**: Postgres runs embedded via [PGl
 cp .env.example .env
 # ANTHROPIC_API_KEY=sk-ant-...   (or OPENAI_API_KEY=..., or any OpenAI-compatible endpoint)
 ```
+
+### Deploy for free on Render
+
+Click **Deploy to Render** above: it runs the demo clinic with a fixed dashboard key, rate limits and a daily message cap. Step-by-step instructions are in [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ### With Docker (Postgres + pgvector)
 
@@ -132,7 +142,7 @@ Current results are in [`evals/results.md`](evals/results.md). CI fails if the p
 ## 🧪 Testing
 
 ```bash
-npm test                                                   # 48 tests on embedded PGlite (~10 s)
+npm test                                                   # 52 tests on embedded PGlite (~10 s)
 TEST_DATABASE_URL=postgres://… npm test                    # the same suite on real Postgres + pgvector
 ```
 

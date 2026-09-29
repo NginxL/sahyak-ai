@@ -73,3 +73,25 @@ export function rateLimit(limitPerMinute: number): RequestHandler {
     next();
   };
 }
+
+/** Per-site daily message cap (UTC day). Protects a public demo's LLM budget. 0 disables it. */
+export function dailyCap(limit: number): RequestHandler {
+  const counts = new Map<string, number>();
+  let day = new Date().toISOString().slice(0, 10);
+  return (req, _res, next) => {
+    if (!limit) return next();
+    const today = new Date().toISOString().slice(0, 10);
+    if (today !== day) {
+      counts.clear();
+      day = today;
+    }
+    const key = req.site?.id ?? "anon";
+    const n = (counts.get(key) ?? 0) + 1;
+    counts.set(key, n);
+    if (n > limit) {
+      next(new HttpError(429, "This assistant has reached its daily message limit. Please try again tomorrow."));
+      return;
+    }
+    next();
+  };
+}

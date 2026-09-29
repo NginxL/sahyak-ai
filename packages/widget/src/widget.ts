@@ -93,7 +93,7 @@ function mount() {
     log,
     chips,
     h("form", { class: "composer" }, input, send),
-    h("footer", {}, "Powered by ", h("a", { href: "https://github.com/alokjaiss/sahayak-ai", target: "_blank", rel: "noopener" }, "Sahayak AI")),
+    h("footer", {}, "Powered by ", h("a", { href: "https://github.com/alokjaiss/sahyak-ai", target: "_blank", rel: "noopener" }, "Sahayak AI")),
   );
   root.append(launcher, panel);
   document.body.append(host);

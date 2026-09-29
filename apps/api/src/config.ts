@@ -26,6 +26,21 @@ const EnvSchema = z.object({
   EMBEDDING_DIM: z.coerce.number().int().min(64).max(4096).default(768),
 
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(20),
+  /** Max visitor messages per site per UTC day (0 = unlimited). Caps LLM spend on public demos. */
+  DAILY_MESSAGE_LIMIT: z.coerce.number().int().min(0).default(0),
+
+  /** Seed the demo clinic on startup if it doesn't exist (for ephemeral hosts like Render's free tier). */
+  SEED_DEMO: z
+    .string()
+    .optional()
+    .transform((v) => v === "true" || v === "1"),
+  /** Fixed dashboard key for the seeded demo site, so it survives restarts. Must look like sk_... */
+  DEMO_SECRET_KEY: z
+    .string()
+    .regex(/^sk_[\w-]{16,}$/, "DEMO_SECRET_KEY must start with sk_ and have at least 16 more letters, digits, _ or -")
+    .optional(),
+  /** Set automatically by Render; used as PUBLIC_URL when that isn't set. */
+  RENDER_EXTERNAL_URL: z.string().url().optional(),
   MAX_AGENT_STEPS: z.coerce.number().int().min(1).max(8).default(4),
   /** Allow ingesting URLs that resolve to private/loopback addresses (dev only). */
   ALLOW_PRIVATE_URLS: z
@@ -49,6 +64,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   return {
     ...parsed,
     llmProvider,
-    publicUrl: (parsed.PUBLIC_URL ?? `http://localhost:${parsed.PORT}`).replace(/\/$/, ""),
+    publicUrl: (parsed.PUBLIC_URL ?? parsed.RENDER_EXTERNAL_URL ?? `http://localhost:${parsed.PORT}`).replace(/\/$/, ""),
   };
 }

@@ -172,3 +172,16 @@ describe("rate limiting", () => {
     await limited.db.close();
   });
 });
+
+describe("public demo safeguards", () => {
+  it("enforces the per-site daily message cap", async () => {
+    const capped = await createTestApp({ DAILY_MESSAGE_LIMIT: "2" });
+    const site = await request(capped.app).post("/v1/sites").send({ name: "Capped" });
+    const send = () => request(capped.app).post("/v1/chat").set("x-site-key", site.body.site.publicKey).send({ message: "hello", stream: false });
+    await send().expect(200);
+    await send().expect(200);
+    const res = await send().expect(429);
+    expect(res.body.error).toMatch(/daily message limit/);
+    await capped.db.close();
+  });
+});

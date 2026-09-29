@@ -42,8 +42,8 @@ export interface SiteInput {
 }
 
 /** Creates a tenant. The secret key is returned once and only its SHA-256 hash is stored. */
-export async function createSite(db: Db, input: SiteInput): Promise<{ site: Site; secretKey: string }> {
-  const secretKey = newKey("sk");
+export async function createSite(db: Db, input: SiteInput, fixedSecretKey?: string): Promise<{ site: Site; secretKey: string }> {
+  const secretKey = fixedSecretKey ?? newKey("sk");
   const { rows } = await db.query<SiteRow>(
     `insert into sites (id, name, description, public_key, secret_key_hash, allowed_origins, whatsapp_number)
      values ($1, $2, $3, $4, $5, $6, $7) returning *`,

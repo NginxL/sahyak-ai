@@ -1,0 +1,38 @@
+# One-click deploy: https://render.com/deploy?repo=https://github.com/alokjaiss/sahyak-ai
+#
+# Free plan notes:
+# - The service sleeps after 15 minutes without traffic; the first request after that takes ~1 minute.
+# - Free services have no persistent disk, so this blueprint uses the embedded database (PGlite) and
+#   re-seeds the demo clinic on every start (SEED_DEMO). The demo always works and never expires.
+# - For real customers, add a Postgres database (with pgvector) and set DATABASE_URL. See docs/DEPLOY.md.
+services:
+  - type: web
+    name: sahayak-ai
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SEED_DEMO
+        value: "true"
+      - key: PGLITE_DIR
+        value: .data/pglite
+      # Your dashboard login for the demo site. Render asks for it on first deploy.
+      # Use sk_ followed by 16+ letters/digits, e.g. sk_demo_7f3kq9x2m8p4w1z6
+      - key: DEMO_SECRET_KEY
+        sync: false
+      # Locks POST /v1/sites so strangers can't create tenants on your demo.
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "15"
+      # Caps visitor messages per day so a real LLM key can't run up a bill.
+      - key: DAILY_MESSAGE_LIMIT
+        value: "300"
+      # Optional. Leave empty for the free offline model, or add a key for a real LLM.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false

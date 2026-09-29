@@ -3,7 +3,7 @@ import { z } from "zod";
 import { runAgent, type Source } from "../../agent/agent.js";
 import { ensureConversation, recentMessages, saveMessage } from "../../repo.js";
 import type { AppContext } from "../app.js";
-import { rateLimit, requirePublicKey } from "../middleware.js";
+import { dailyCap, rateLimit, requirePublicKey } from "../middleware.js";
 
 const ChatBody = z.object({
   message: z.string().trim().min(1).max(2000),
@@ -19,7 +19,7 @@ export function chatRouter(ctx: AppContext): Router {
    * Streams Server-Sent Events: conversation, sources, text (token deltas), tool, done | error.
    * Send `"stream": false` to get a single JSON response instead.
    */
-  router.post("/v1/chat", requirePublicKey(ctx.db), rateLimit(ctx.config.RATE_LIMIT_PER_MINUTE), async (req, res, next) => {
+  router.post("/v1/chat", requirePublicKey(ctx.db), rateLimit(ctx.config.RATE_LIMIT_PER_MINUTE), dailyCap(ctx.config.DAILY_MESSAGE_LIMIT), async (req, res, next) => {
     let streaming = false;
     try {
       const body = ChatBody.parse(req.body);

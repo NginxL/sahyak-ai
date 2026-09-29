@@ -49,7 +49,7 @@ export async function fetchPage(rawUrl: string, { allowPrivate = false } = {}): 
     const res = await fetch(url, {
       redirect: "manual",
       signal: AbortSignal.timeout(TIMEOUT_MS),
-      headers: { "user-agent": "SahayakBot/0.1 (+https://github.com/alokjaiss/sahayak-ai)" },
+      headers: { "user-agent": "SahayakBot/0.1 (+https://github.com/alokjaiss/sahyak-ai)" },
     });
     if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
       url = new URL(res.headers.get("location")!, url);

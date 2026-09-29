@@ -15,9 +15,9 @@ export const DEMO_SITE = {
 };
 
 /** Create the demo tenant and ingest every markdown file in data/demo. */
-export async function seedDemo(db: Db, embedder: Embedder) {
+export async function seedDemo(db: Db, embedder: Embedder, { secretKey: fixedKey }: { secretKey?: string } = {}) {
   await db.query("delete from sites where name = $1", [DEMO_SITE.name]);
-  const { site, secretKey } = await createSite(db, DEMO_SITE);
+  const { site, secretKey } = await createSite(db, DEMO_SITE, fixedKey);
   const files = readdirSync(DEMO_DIR).filter((f) => f.endsWith(".md")).sort();
   const results = [];
   for (const file of files) {
@@ -26,4 +26,11 @@ export async function seedDemo(db: Db, embedder: Embedder) {
     results.push(await ingestDocument(db, embedder, site.id, { title, text, url: `https://demo.muskaandental.example/${file.replace(/\.md$/, "")}` }));
   }
   return { site, secretKey, results };
+}
+
+/** Seed the demo only if it isn't there yet. Returns null when it already existed. */
+export async function ensureDemo(db: Db, embedder: Embedder, options: { secretKey?: string } = {}) {
+  const { rows } = await db.query("select 1 from sites where name = $1", [DEMO_SITE.name]);
+  if (rows.length) return null;
+  return seedDemo(db, embedder, options);
 }

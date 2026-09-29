@@ -204,6 +204,9 @@ function Login({ error, onLogin, onCreated }: { error: string; onLogin: (k: stri
           </form>
         )}
         {(error || localError) && <p className="error">{localError || error}</p>}
+        <p className="hint center-text">
+          Just looking? <a href="/demo">Try the live demo clinic website →</a>
+        </p>
       </div>
     </div>
   );
