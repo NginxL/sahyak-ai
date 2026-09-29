@@ -1,0 +1,31 @@
+{
+  "name": "sahayak-ai",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Open-source, embeddable AI assistant for business websites: RAG over your site, Hindi/English, lead capture and WhatsApp handoff.",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "npm run build -w @sahayak/widget && npm run dev -w @sahayak/api",
+    "dev:web": "npm run dev -w @sahayak/web",
+    "build": "npm run build -w @sahayak/widget && npm run build -w @sahayak/web && npm run build -w @sahayak/api",
+    "start": "npm run start -w @sahayak/api",
+    "seed": "npm run seed -w @sahayak/api",
+    "eval": "npm run eval -w @sahayak/api",
+    "test": "npm run test -w @sahayak/api",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "eslint": "^10.11.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.71.0"
+  }
+}
