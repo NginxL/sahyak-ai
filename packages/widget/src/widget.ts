@@ -1,7 +1,7 @@
 /**
  * Sahayak embeddable chat widget.
  *   <script src="https://your-api/widget.js" data-site-key="pk_..." async></script>
- * Optional attributes: data-color="#4f46e5" data-title="Ask us" data-greeting="Hi! ..." data-position="left"
+ * Optional attributes: data-lang="en|hi" data-color="#4f46e5" data-title="Ask us" data-greeting="Hi! ..." data-position="left"
  *
  * Zero dependencies, rendered in a Shadow DOM so the host site's CSS can't break it (and vice versa).
  * All model output is inserted with textContent, never innerHTML, so replies cannot inject markup.
@@ -20,13 +20,52 @@ interface Msg {
   text: string;
 }
 
+const UI_STRINGS = {
+  en: {
+    title: "Ask us anything",
+    greeting: "Namaste! 👋 How can I help you today? You can ask in English or हिंदी.",
+    suggestions: "Timings|Prices|Book an appointment|हिंदी में बात करें",
+    openChat: "Open chat",
+    closeChat: "Close chat",
+    message: "Message",
+    placeholder: "Type your message…",
+    send: "Send",
+    assistantStatus: "AI assistant · replies instantly",
+    poweredBy: "Powered by",
+    leadShared: "✓ Details shared with the team",
+    continueOnWhatsApp: "Continue on WhatsApp",
+    source: "Source",
+    requestError: "Something went wrong.",
+    networkError: "Network error. Please try again.",
+  },
+  hi: {
+    title: "कुछ भी पूछें",
+    greeting: "नमस्ते! 👋 आपके क्या सवाल हैं? आप हिंदी या English में पूछ सकते हैं।",
+    suggestions: "समय-सारणी|कीमत|अपॉइंटमेंट बुक करें|हिंदी में बात करें",
+    openChat: "चैट खोलें",
+    closeChat: "चैट बंद करें",
+    message: "संदेश",
+    placeholder: "अपना सवाल लिखें…",
+    send: "भेजें",
+    assistantStatus: "AI सहायक · तुरंत जवाब",
+    poweredBy: "पावर्ड बाय",
+    leadShared: "✓ विवरण टीम के साथ साझा किए गए",
+    continueOnWhatsApp: "WhatsApp पर जारी रखें",
+    source: "स्रोत",
+    requestError: "कुछ गड़बड़ हो गई।",
+    networkError: "नेटवर्क त्रुटि। कृपया फिर से कोशिश करें।",
+  },
+} as const;
+
 const script = document.currentScript as HTMLScriptElement | null;
 const siteKey = script?.dataset.siteKey;
 const apiBase = script ? new URL(script.src).origin : location.origin;
 const color = script?.dataset.color ?? "#4f46e5";
-const title = script?.dataset.title ?? "Ask us anything";
-const greeting = script?.dataset.greeting ?? "Namaste! 👋 How can I help you today? You can ask in English or हिंदी.";
-const suggestions = (script?.dataset.suggestions ?? "Timings|Prices|Book an appointment|हिंदी में बात करें").split("|");
+const language = script?.dataset.lang?.toLowerCase() === "hi" ? "hi" : "en";
+const text = UI_STRINGS[language];
+const title = script?.dataset.title ?? text.title;
+const greeting = script?.dataset.greeting ?? text.greeting;
+const suggestions = (script?.dataset.suggestions ?? text.suggestions).split("|");
 const STORE_KEY = `sahayak:${siteKey}:conversation`;
 
 const store = {
@@ -54,15 +93,15 @@ function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, 
 }
 
 /** Render text safely: [n] → citation chips, http(s) URLs → links, everything else as text nodes. */
-function renderRich(target: HTMLElement, text: string, sources: Source[]) {
+function renderRich(target: HTMLElement, markdown: string, sources: Source[]) {
   target.textContent = "";
-  const parts = text.split(/(\[\d+\]|https?:\/\/[^\s)]+)/g);
+  const parts = markdown.split(/(\[\d+\]|https?:\/\/[^\s)]+)/g);
   for (const part of parts) {
     if (!part) continue;
     const cite = part.match(/^\[(\d+)\]$/);
     if (cite) {
       const src = sources.find((s) => s.index === Number(cite[1]));
-      const chip = h("a", { class: "cite", title: src?.title ?? "Source", ...(src?.url && /^https?:/.test(src.url) ? { href: src.url, target: "_blank", rel: "noopener" } : {}) }, cite[1]!);
+      const chip = h("a", { class: "cite", title: src?.title ?? text.source, ...(src?.url && /^https?:/.test(src.url) ? { href: src.url, target: "_blank", rel: "noopener" } : {}) }, cite[1]!);
       target.append(chip);
     } else if (/^https?:\/\//.test(part)) {
       target.append(h("a", { href: part, target: "_blank", rel: "noopener noreferrer" }, part.length > 48 ? `${part.slice(0, 45)}…` : part));
@@ -81,19 +120,19 @@ function mount() {
   const root = host.attachShadow({ mode: "open" });
   root.append(h("style", {}, styles(color, script?.dataset.position === "left" ? "left" : "right")));
 
-  const launcher = h("button", { class: "launcher", "aria-label": "Open chat", "aria-expanded": "false" }, "💬");
+  const launcher = h("button", { class: "launcher", "aria-label": text.openChat, "aria-expanded": "false" }, "💬");
   const log = h("div", { class: "log", role: "log", "aria-live": "polite" });
-  const input = h("textarea", { rows: "1", placeholder: "Type your message…", "aria-label": "Message", maxlength: "2000" });
-  const send = h("button", { class: "send", "aria-label": "Send" }, "➤");
+  const input = h("textarea", { rows: "1", placeholder: text.placeholder, "aria-label": text.message, maxlength: "2000" });
+  const send = h("button", { class: "send", "aria-label": text.send }, "➤");
   const chips = h("div", { class: "chips" }, ...suggestions.map((s) => h("button", { class: "chip" }, s)));
   const panel = h(
     "section",
     { class: "panel", role: "dialog", "aria-label": title },
-    h("header", {}, h("div", {}, h("strong", {}, title), h("small", {}, "AI assistant · replies instantly")), h("button", { class: "close", "aria-label": "Close chat" }, "✕")),
+    h("header", {}, h("div", {}, h("strong", {}, title), h("small", {}, text.assistantStatus)), h("button", { class: "close", "aria-label": text.closeChat }, "✕")),
     log,
     chips,
     h("form", { class: "composer" }, input, send),
-    h("footer", {}, "Powered by ", h("a", { href: "https://github.com/alokjaiss/sahyak-ai", target: "_blank", rel: "noopener" }, "Sahayak AI")),
+    h("footer", {}, text.poweredBy, " ", h("a", { href: "https://github.com/alokjaiss/sahyak-ai", target: "_blank", rel: "noopener" }, "Sahayak AI")),
   );
   root.append(launcher, panel);
   document.body.append(host);
@@ -114,6 +153,7 @@ function mount() {
   const toggle = (open: boolean) => {
     panel.classList.toggle("open", open);
     launcher.setAttribute("aria-expanded", String(open));
+    launcher.setAttribute("aria-label", open ? text.closeChat : text.openChat);
     launcher.textContent = open ? "✕" : "💬";
     if (open) setTimeout(() => input.focus(), 50);
   };
@@ -137,8 +177,8 @@ function mount() {
         body: JSON.stringify({ message, conversationId }),
       });
       if (!res.ok || !res.body) {
-        const err = await res.json().catch(() => ({ error: "Something went wrong." }));
-        throw new Error(err.error ?? "Something went wrong.");
+        const err = await res.json().catch(() => ({ error: text.requestError }));
+        throw new Error(err.error ?? text.requestError);
       }
 
       const reader = res.body.getReader();
@@ -165,9 +205,9 @@ function mount() {
             log.scrollTop = log.scrollHeight;
           } else if (event === "tool" && data.ok) {
             if (data.data?.link) {
-              bot.el.after(h("div", { class: "msg bot" }, h("a", { class: "wa", href: data.data.link, target: "_blank", rel: "noopener" }, "Continue on WhatsApp")));
+              bot.el.after(h("div", { class: "msg bot" }, h("a", { class: "wa", href: data.data.link, target: "_blank", rel: "noopener" }, text.continueOnWhatsApp)));
             } else if (data.name === "capture_lead") {
-              bot.el.after(h("div", { class: "toast" }, "✓ Details shared with the team"));
+              bot.el.after(h("div", { class: "toast" }, text.leadShared));
             }
           } else if (event === "error") {
             throw new Error(data.error);
@@ -178,7 +218,7 @@ function mount() {
     } catch (err) {
       bot.body.classList.remove("typing");
       bot.body.classList.add("error");
-      bot.body.textContent = (err as Error).message || "Network error. Please try again.";
+      bot.body.textContent = (err as Error).message || text.networkError;
     } finally {
       busy = false;
       send.removeAttribute("disabled");

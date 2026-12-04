@@ -28,6 +28,20 @@ It answers visitors in **Hindi and English** from the business's own content, ci
 <script src="https://your-sahayak.app/widget.js" data-site-key="pk_..." async></script>
 ```
 
+### Widget attributes
+
+| Attribute | Description |
+|---|---|
+| `data-site-key` | **Required.** The publishable site key from your Sahayak dashboard. |
+| `data-lang` | Widget language: `en` (default) or `hi`. Custom `data-title`, `data-greeting`, and `data-suggestions` values are left unchanged. |
+| `data-color` | Accent color, such as `#4f46e5`. |
+| `data-title` | Custom header title. |
+| `data-greeting` | Custom opening message. |
+| `data-suggestions` | Suggested questions separated by `|`. |
+| `data-position` | `right` (default) or `left`. |
+
+For example, `data-lang="hi"` localizes the placeholder, assistant status, accessibility labels, lead-shared toast, and other built-in widget text.
+
 ## Why I built this
 
 India has millions of small businesses (clinics, coaching centres, shops, agencies) whose websites get the same questions every day: *"What are your timings?"*, *"Kitna charge hai?"*, *"Do you take insurance?"*. Most of those visitors leave without asking, because nobody replies at 11 pm. Generic chatbots either make up answers or need a developer to set them up.
@@ -46,7 +60,7 @@ Sahayak is built for that gap. It answers **only from the business's own content
 | 🕸️ **One-click ingestion** | Import a website (same-origin crawl), paste an FAQ, or push content via API. Idempotent by content hash. |
 | 🔌 **Any LLM provider** | Anthropic Claude, OpenAI, and any OpenAI-compatible API (Gemini, Groq, Ollama…), or a fully **offline mock** for demos and CI. |
 | 📊 **Owner dashboard** | Stats, knowledge base, a playground that shows retrieval and tool traces, leads with CSV export, and conversation transcripts. |
-| 🪶 **Tiny widget** | **3.8 kB gzipped**, zero dependencies, Shadow DOM so the host site's CSS can't break it (or vice versa). |
+| 🪶 **Tiny widget** | **4.4 kB gzipped**, zero dependencies, Shadow DOM so the host site's CSS can't break it (or vice versa). |
 | 🔒 **Secure by default** | Hashed secret keys, publishable keys with origin allow-lists, rate limiting, SSRF protection, prompt-injection fencing, XSS-safe rendering. |
 | ✅ **Tested and evaluated** | 52 tests run on both embedded PGlite and real Postgres, plus a RAG eval suite that gates CI. |
 
@@ -93,7 +107,7 @@ docker compose exec api node apps/api/dist/scripts/seed.js
 ```mermaid
 flowchart LR
   subgraph Browser["Business website"]
-    W["widget.js<br/>(Shadow DOM, 3.8 kB)"]
+    W["widget.js<br/>(Shadow DOM, 4.4 kB)"]
   end
   subgraph Owner["Business owner"]
     D["React dashboard"]
